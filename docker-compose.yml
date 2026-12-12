@@ -1,0 +1,17 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "8080:8080"
+
+  simulator:
+    build:
+      context: .
+      target: simulator
+    environment:
+      SMARTX_API_URL: http://api:8080
+    depends_on:
+      - api
+    restart: unless-stopped

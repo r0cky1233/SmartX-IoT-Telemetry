@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart-X Mesh Console</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">Smart-X<span>Mesh Console</span></div>
+        <nav id="mainNav" aria-label="Main menu">
+            <a href="#/telemetry" data-route="telemetry"><b>Sensor Data &amp; Telemetry</b><small>Implemented in Part 1</small></a>
+            <a href="#/commands" data-route="commands"><b>Real-Time Command Stream</b><small>Implemented in Part 2</small></a>
+            <a href="#/topology" data-route="topology"><b>Network Topology &amp; Mesh Routing</b><small>Final PoE</small></a>
+        </nav>
+        <div class="api-status" id="apiStatus" role="status">Connecting to API...</div>
+    </aside>
+
+    <main>
+        <!-- ============================ PART 1 ============================ -->
+        <section id="view-telemetry" class="view" hidden>
+            <header class="view-head">
+                <h1>Sensor Data &amp; Telemetry</h1>
+                <p>Part 1 modules: sensor registration with secure config upload, power-meter operator overloading and recursive topology validation.</p>
+            </header>
+            <div class="two-col">
+                <section class="panel">
+                    <h2>Register a sensor</h2>
+                    <form id="registerForm" class="form">
+                        <label>MAC address <input name="MacAddress" placeholder="24:6F:28:A1:00:09" required></label>
+                        <label>Location <input name="Location" placeholder="Zone A Hydroponics" required></label>
+                        <label>
+                            Category
+                            <select name="Category">
+                                <option>Hydroponics</option>
+                                <option>Climate</option>
+                                <option>Power</option>
+                                <option>Actuator</option>
+                            </select>
+                        </label>
+                        <label>Configuration file (optional) <input type="file" name="configFile"></label>
+                        <button class="primary" type="submit">Register sensor</button>
+                    </form>
+                </section>
+                <section class="panel">
+                    <h2>Part 1 utilities</h2>
+                    <div class="btn-row">
+                        <button id="btnDelta">Compute power delta</button>
+                        <button id="btnTopology">Verify facility topology</button>
+                    </div>
+                    <pre id="part1Output" class="output">Results appear here.</pre>
+                </section>
+            </div>
+        </section>
+
+        <!-- ============================ PART 2 ============================ -->
+        <section id="view-commands" class="view" hidden>
+            <header class="view-head">
+                <h1>Real-Time Command Stream</h1>
+                <p>Live telemetry from the mesh. Critical alerts jump the queue, overrides can be undone, and the engine learns which devices you reach for when something breaks.</p>
+            </header>
+
+            <div class="tiles" id="tiles"></div>
+
+            <div class="toolbar">
+                <input id="searchInput" type="search" placeholder="Search devices, zones, metrics..." aria-label="Search devices">
+                <select id="categoryFilter" aria-label="Category filter">
+                    <option value="all">All categories</option>
+                    <option>Hydroponics</option>
+                    <option>Climate</option>
+                    <option>Power</option>
+                    <option>Actuator</option>
+                </select>
+                <select id="statusFilter" aria-label="Status filter">
+                    <option value="all">Any status</option>
+                    <option value="alert">Active alerts</option>
+                    <option value="critical">Critical</option>
+                    <option value="warning">Warning</option>
+                    <option value="offline">Offline</option>
+                    <option value="normal">Normal</option>
+                </select>
+                <button id="clearFilters">Clear</button>
+            </div>
+
+            <div class="toolbar">
+                <button id="btnShutdown" class="danger">Shut down all valves</button>
+                <button id="btnUndo">Undo last command (<span id="undoCount">0</span>)</button>
+                <span class="sep"></span>
+                <span class="muted">Simulate a device:</span>
+                <button id="btnBurst">Burst + critical spike</button>
+                <button id="btnDisconnect">Disconnect x3</button>
+                <button id="btnPattern">Teach a pattern</button>
+            </div>
+
+            <div class="layout">
+                <div class="main-col">
+                    <section class="panel insights">
+                        <h2>Suggested Actions <small>Automated Insights</small></h2>
+                        <div id="suggestions" class="suggestions"></div>
+                    </section>
+                    <div id="deviceGrid" class="grid"></div>
+                </div>
+                <div class="side-col">
+                    <section class="panel"><h2>Alert feed</h2><div id="alerts" class="feed"></div></section>
+                    <section class="panel"><h2>Command history <small>Stack, newest on top</small></h2><div id="cmdHistory" class="feed"></div></section>
+                    <section class="panel"><h2>Processing log <small>Priority vs standard lane</small></h2><div id="processLog" class="feed tall"></div></section>
+                    <section class="panel"><h2>Active error set <small>HashSet, unique only</small></h2><div id="activeErrors" class="feed"></div></section>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================ FINAL POE ============================ -->
+        <section id="view-topology" class="view" hidden>
+            <header class="view-head">
+                <h1>Network Topology &amp; Mesh Routing</h1>
+                <p>IoT mesh network graph visualization, Prim's Minimum Spanning Tree (MST) routing, and AVL Tree historical time range queries.</p>
+            </header>
+
+            <div class="toolbar">
+                <button id="btnFetchTopology" class="primary">Refresh Mesh Graph</button>
+                <button id="btnFetchMST">Calculate Prim's MST Path</button>
+            </div>
+
+            <div class="layout">
+                <div class="main-col">
+                    <section class="panel">
+                        <h2>Active IoT Mesh Topology &amp; Routing</h2>
+                        <div id="meshGraphOutput" class="output" style="min-height: 200px; font-family: monospace;">
+                            Click "Refresh Mesh Graph" or "Calculate Prim's MST Path" to view routing network.
+                        </div>
+                    </section>
+                </div>
+
+                <div class="side-col">
+                    <section class="panel">
+                        <h2>AVL Tree Historical Query</h2>
+                        <form id="avlQueryForm" class="form">
+                            <label>
+                                MAC Address (Optional)
+                                <input id="avlMac" placeholder="NODE-A">
+                            </label>
+                            <label>
+                                Start Time
+                                <input type="datetime-local" id="avlStart" required>
+                            </label>
+                            <label>
+                                End Time
+                                <input type="datetime-local" id="avlEnd" required>
+                            </label>
+                            <button class="primary" type="submit">Query AVL Tree Range</button>
+                        </form>
+                        <div id="avlQueryOutput" class="feed" style="margin-top: 10px;"></div>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="timelineDialog">
+        <form method="dialog" class="dlg-head"><h2 id="timelineTitle">Timeline</h2><button aria-label="Close">Close</button></form>
+        <div id="timelineChart"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+</body>
+</html>
