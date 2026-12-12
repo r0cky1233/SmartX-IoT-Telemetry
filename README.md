@@ -1,4 +1,4 @@
-# SmartXSystem - PROG7312 POE
+# SmartXSystem
 
 Smart-X is an IoT telemetry platform for a hybrid ESP32 mesh (hydroponics, smart grid, smart plugs).
 
@@ -12,6 +12,12 @@ Smart-X is an IoT telemetry platform for a hybrid ESP32 mesh (hydroponics, smart
 | `SmartX.Core` | Domain models and the engine. Part 1 code is untouched; Part 2 lives in `Streaming/`. |
 | `SmartX.Api` | ASP.NET Core Web API and the web frontend (`wwwroot/`, served from the same origin). |
 | `SmartX.DeviceSimulator` | Console app that behaves like ESP32 devices and POSTs telemetry to the API over HTTP. |
+
+## Core Capabilities
+
+* **Sensor Ingestion & Batch Processing:** Handles sensor registration with secure uploads, generic telemetry pipelines, operator overloading, recursive topology verification, and jagged-array batch processing.
+* **Real-Time Streaming & Priority Engine:** Processes incoming telemetry via FIFO queues while routing threshold breaches through a `PriorityQueue` lane ahead of standard traffic.
+* **Operator Dashboard & Command Overrides:** Supports live search/filtering, manual single and bulk device overrides backed by an undo `Stack`, duplicate alert suppression via `HashSet`, and a predictive action engine.
 
 ## Prerequisites
 
